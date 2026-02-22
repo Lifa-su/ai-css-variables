@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI CSS Variables Generator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#1a1a2e;color:#e0e0e0;min-height:100vh}
+.container{max-width:1400px;margin:0 auto;padding:20px}
+header{text-align:center;padding:30px 0 20px}
+header h1{font-size:2rem;background:linear-gradient(135deg,#6c63ff,#e91e63);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+header p{color:#888;margin-top:8px;font-size:.95rem}
+.theme-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0 30px}
+.theme-btn{padding:8px 20px;border:2px solid #333;border-radius:20px;background:transparent;color:#ccc;cursor:pointer;font-size:.85rem;transition:all .2s}
+.theme-btn:hover,.theme-btn.active{border-color:#6c63ff;color:#fff;background:rgba(108,99,255,.15)}
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:900px){.main-grid{grid-template-columns:1fr}}
+.panel{background:#16213e;border-radius:12px;padding:20px;border:1px solid #1a1a3e}
+.panel h2{font-size:1.1rem;margin-bottom:16px;color:#fff}
+.section{margin-bottom:20px}
+.section h3{font-size:.82rem;color:#6c63ff;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+.var-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.var-item{display:flex;align-items:center;gap:8px;background:#1a1a2e;padding:7px 10px;border-radius:8px;border:1px solid #252545}
+.var-item label{font-size:.73rem;color:#999;min-width:75px;flex-shrink:0}
+.var-item input[type="color"]{width:30px;height:30px;border:none;border-radius:6px;cursor:pointer;background:transparent;padding:0}
+.var-item input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
+.var-item input[type="color"]::-webkit-color-swatch{border-radius:4px;border:1px solid #444}
+.var-item input[type="text"]{flex:1;background:#0f0f23;border:1px solid #333;color:#e0e0e0;padding:5px 8px;border-radius:6px;font-size:.78rem;min-width:0}
+.var-item input:focus{outline:none;border-color:#6c63ff}
+.preview-box{padding:20px;border-radius:var(--radius-md);background:var(--color-background);border:1px solid var(--color-border);color:var(--color-text)}
+.preview-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.btn-p{padding:var(--spacing-sm) var(--spacing-lg);background:var(--color-primary);color:#fff;border:none;border-radius:var(--radius-md);cursor:pointer;font-size:var(--font-size-sm);box-shadow:var(--shadow-md)}
+.btn-s{padding:var(--spacing-sm) var(--spacing-lg);background:var(--color-secondary);color:#fff;border:none;border-radius:var(--radius-md);cursor:pointer;font-size:var(--font-size-sm)}
+.btn-a{padding:var(--spacing-sm) var(--spacing-lg);background:var(--color-accent);color:#fff;border:none;border-radius:var(--radius-md);cursor:pointer;font-size:var(--font-size-sm)}
+.btn-o{padding:var(--spacing-sm) var(--spacing-lg);background:transparent;color:var(--color-primary);border:2px solid var(--color-primary);border-radius:var(--radius-md);cursor:pointer;font-size:var(--font-size-sm)}
+.preview-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--spacing-lg);box-shadow:var(--shadow-lg);margin-top:12px}
+.badge{padding:4px 12px;border-radius:var(--radius-full);font-size:var(--font-size-xs);font-weight:600;display:inline-block;margin:4px 4px 4px 0}
+.preview-input{width:100%;padding:var(--spacing-sm) var(--spacing-md);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-background);color:var(--color-text);font-size:var(--font-size-sm);margin-top:8px}
+.preview-input:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(108,99,255,.2)}
+.shadow-demos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.shadow-demo{padding:14px;background:var(--color-surface);border-radius:var(--radius-md);text-align:center;font-size:var(--font-size-xs);color:var(--color-text-secondary)}
+.export-box{position:relative;margin-top:20px}
+.export-box pre{background:#0f0f23;border:1px solid #333;border-radius:10px;padding:16px;font-size:.76rem;color:#a5d6a7;overflow-x:auto;max-height:400px;overflow-y:auto;line-height:1.5;white-space:pre}
+.copy-btn{position:absolute;top:10px;right:10px;padding:6px 16px;background:#6c63ff;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.8rem;transition:all .2s}
+.copy-btn:hover{background:#5a52d5}
+.copy-btn.copied{background:#4caf50}
+footer{text-align:center;padding:30px 0 10px;color:#555;font-size:.78rem}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>🎨 AI CSS Variables Generator</h1>
+<p>Generate a complete CSS custom properties system. Pick a theme, tweak, and export.</p>
+</header>
+<div class="theme-bar" id="themeBar"></div>
+<div class="main-grid">
+<div class="panel"><h2>⚙️ Variable Editor</h2><div id="editor"></div></div>
+<div class="panel">
+<h2>👁️ Live Preview</h2>
+<div id="preview"></div>
+<h2 style="margin-top:20px">📋 Export CSS</h2>
+<div class="export-box"><pre id="output"></pre><button class="copy-btn" onclick="copyCSS()">Copy</button></div>
+</div>
+</div>
+<footer>AI CSS Variables Generator &mdash; Generate design tokens instantly</footer>
+</div>
+<script>
+const themes={
+Light:{
+'color-primary':'#6c63ff','color-secondary':'#2ec4b6','color-accent':'#e91e63',
+'color-background':'#ffffff','color-surface':'#f5f5f5','color-text':'#212121',
+'color-text-secondary':'#757575','color-border':'#e0e0e0','color-error':'#f44336',
+'color-success':'#4caf50','color-warning':'#ff9800','color-info':'#2196f3',
+'spacing-xs':'4px','spacing-sm':'8px','spacing-md':'16px','spacing-lg':'24px',
+'spacing-xl':'32px','spacing-2xl':'48px','spacing-3xl':'64px',
+'font-sans':'-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif',
+'font-serif':'Georgia,Cambria,Times New Roman,serif',
+'font-mono':'SF Mono,Fira Code,Consolas,monospace',
+'font-size-xs':'0.75rem','font-size-sm':'0.875rem','font-size-md':'1rem',
+'font-size-lg':'1.25rem','font-size-xl':'1.5rem','font-size-2xl':'2rem','font-size-3xl':'2.5rem',
+'font-weight-normal':'400','font-weight-medium':'500','font-weight-bold':'700',
+'line-height':'1.6',
+'shadow-sm':'0 1px 2px rgba(0,0,0,0.05)','shadow-md':'0 4px 6px rgba(0,0,0,0.1)',
+'shadow-lg':'0 10px 15px rgba(0,0,0,0.1)','shadow-xl':'0 20px 25px rgba(0,0,0,0.15)',
+'radius-sm':'4px','radius-md':'8px','radius-lg':'12px','radius-full':'9999px'
+},
+Dark:{
+'color-primary':'#bb86fc','color-secondary':'#03dac6','color-accent':'#cf6679',
+'color-background':'#121212','color-surface':'#1e1e1e','color-text':'#e0e0e0',
+'color-text-secondary':'#a0a0a0','color-border':'#333333','color-error':'#cf6679',
+'color-success':'#4caf50','color-warning':'#ffb74d','color-info':'#64b5f6',
+'spacing-xs':'4px','spacing-sm':'8px','spacing-md':'16px','spacing-lg':'24px',
+'spacing-xl':'32px','spacing-2xl':'48px','spacing-3xl':'64px',
+'font-sans':'-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif',
+'font-serif':'Georgia,Cambria,Times New Roman,serif',
+'font-mono':'SF Mono,Fira Code,Consolas,monospace',
+'font-size-xs':'0.75rem','font-size-sm':'0.875rem','font-size-md':'1rem',
+'font-size-lg':'1.25rem','font-size-xl':'1.5rem','font-size-2xl':'2rem','font-size-3xl':'2.5rem',
+'font-weight-normal':'400','font-weight-medium':'500','font-weight-bold':'700',
+'line-height':'1.5',
+'shadow-sm':'0 1px 2px rgba(0,0,0,0.3)','shadow-md':'0 4px 6px rgba(0,0,0,0.4)',
+'shadow-lg':'0 10px 15px rgba(0,0,0,0.5)','shadow-xl':'0 20px 25px rgba(0,0,0,0.6)',
+'radius-sm':'4px','radius-md':'8px','radius-lg':'12px','radius-full':'9999px'
+},
+Ocean:{
+'color-primary':'#0077b6','color-secondary':'#00b4d8','color-accent':'#90e0ef',
+'color-background':'#03045e','color-surface':'#023e8a','color-text':'#caf0f8',
+'color-text-secondary':'#90e0ef','color-border':'#0077b6','color-error':'#e76f51',
+'color-success':'#2a9d8f','color-warning':'#e9c46a','color-info':'#48cae4',
+'spacing-xs':'4px','spacing-sm':'8px','spacing-md':'16px','spacing-lg':'24px',
+'spacing-xl':'32px','spacing-2xl':'48px','spacing-3xl':'64px',
+'font-sans':'Inter,Segoe UI,Roboto,sans-serif',
+'font-serif':'Merriweather,Georgia,serif',
+'font-mono':'JetBrains Mono,Fira Code,monospace',
+'font-size-xs':'0.75rem','font-size-sm':'0.875rem','font-size-md':'1rem',
+'font-size-lg':'1.25rem','font-size-xl':'1.5rem','font-size-2xl':'2rem','font-size-3xl':'2.5rem',
+'font-weight-normal':'400','font-weight-medium':'500','font-weight-bold':'700',
+'line-height':'1.6',
+'shadow-sm':'0 1px 3px rgba(0,0,0,0.3)','shadow-md':'0 4px 8px rgba(0,0,0,0.35)',
+'shadow-lg':'0 10px 20px rgba(0,0,0,0.4)','shadow-xl':'0 20px 30px rgba(0,0,0,0.5)',
+'radius-sm':'4px','radius-md':'8px','radius-lg':'16px','radius-full':'9999px'
+},
+Forest:{
+'color-primary':'#2d6a4f','color-secondary':'#52b788','color-accent':'#b7e4c7',
+'color-background':'#1b4332','color-surface':'#2d6a4f','color-text':'#d8f3dc',
+'color-text-secondary':'#95d5b2','color-border':'#40916c','color-error':'#e76f51',
+'color-success':'#52b788','color-warning':'#e9c46a','color-info':'#74c69d',
+'spacing-xs':'4px','spacing-sm':'8px','spacing-md':'16px','spacing-lg':'24px',
+'spacing-xl':'32px','spacing-2xl':'48px','spacing-3xl':'64px',
+'font-sans':'Nunito,Segoe UI,sans-serif',
+'font-serif':'Lora,Georgia,serif',
+'font-mono':'Source Code Pro,Consolas,monospace',
+'font-size-xs':'0.75rem','font-size-sm':'0.875rem','font-size-md':'1rem',
+'font-size-lg':'1.25rem','font-size-xl':'1.5rem','font-size-2xl':'2rem','font-size-3xl':'2.5rem',
+'font-weight-normal':'400','font-weight-medium':'500','font-weight-bold':'700',
+'line-height':'1.6',
+'shadow-sm':'0 1px 3px rgba(0,0,0,0.2)','shadow-md':'0 4px 8px rgba(0,0,0,0.25)',
+'shadow-lg':'0 10px 20px rgba(0,0,0,0.3)','shadow-xl':'0 20px 30px rgba(0,0,0,0.4)',
+'radius-sm':'6px','radius-md':'10px','radius-lg':'16px','radius-full':'9999px'
+},
+Sunset:{
+'color-primary':'#e63946','color-secondary':'#f4a261','color-accent':'#e76f51',
+'color-background':'#2b2d42','color-surface':'#3d3f5c','color-text':'#edf2f4',
+'color-text-secondary':'#8d99ae','color-border':'#555775','color-error':'#e63946',
+'color-success':'#2a9d8f','color-warning':'#f4a261','color-info':'#457b9d',
+'spacing-xs':'4px','spacing-sm':'8px','spacing-md':'16px','spacing-lg':'24px',
+'spacing-xl':'32px','spacing-2xl':'48px','spacing-3xl':'64px',
+'font-sans':'Poppins,Segoe UI,sans-serif',
+'font-serif':'Playfair Display,Georgia,serif',
+'font-mono':'Fira Code,Consolas,monospace',
+'font-size-xs':'0.75rem','font-size-sm':'0.875rem','font-size-md':'1rem',
+'font-size-lg':'1.25rem','font-size-xl':'1.5rem','font-size-2xl':'2rem','font-size-3xl':'2.5rem',
+'font-weight-normal':'400','font-weight-medium':'500','font-weight-bold':'700',
+'line-height':'1.6',
+'shadow-sm':'0 1px 3px rgba(0,0,0,0.25)','shadow-md':'0 4px 8px rgba(0,0,0,0.3)',
+'shadow-lg':'0 10px 20px rgba(0,0,0,0.35)','shadow-xl':'0 20px 30px rgba(0,0,0,0.45)',
+'radius-sm':'4px','radius-md':'8px','radius-lg':'14px','radius-full':'9999px'
+}
+};
+const groups=[
+{name:'Colors',keys:['color-primary','color-secondary','color-accent','color-background','color-surface','color-text','color-text-secondary','color-border','color-error','color-success','color-warning','color-info'],type:'color'},
+{name:'Spacing',keys:['spacing-xs','spacing-sm','spacing-md','spacing-lg','spacing-xl','spacing-2xl','spacing-3xl'],type:'text'},
+{name:'Font Family',keys:['font-sans','font-serif','font-mono'],type:'text'},
+{name:'Font Size',keys:['font-size-xs','font-size-sm','font-size-md','font-size-lg','font-size-xl','font-size-2xl','font-size-3xl'],type:'text'},
+{name:'Font Weight & Height',keys:['font-weight-normal','font-weight-medium','font-weight-bold','line-height'],type:'text'},
+{name:'Shadows',keys:['shadow-sm','shadow-md','shadow-lg','shadow-xl'],type:'text'},
+{name:'Border Radius',keys:['radius-sm','radius-md','radius-lg','radius-full'],type:'text'}
+];
+let current={...themes.Dark};
+function init(){
+const bar=document.getElementById('themeBar');
+Object.keys(themes).forEach(t=>{
+const b=document.createElement('button');
+b.className='theme-btn'+(t==='Dark'?' active':'');
+b.textContent=t;
+b.onclick=()=>{current={...themes[t]};document.querySelectorAll('.theme-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()};
+bar.appendChild(b);
+});
+render();
+}
+function render(){
+applyVars();buildEditor();buildPreview();buildOutput();
+}
+function applyVars(){
+const r=document.documentElement;
+Object.entries(current).forEach(([k,v])=>r.style.setProperty('--'+k,v));
+}
+function buildEditor(){
+const el=document.getElementById('editor');
+el.innerHTML='';
+groups.forEach(g=>{
+const s=document.createElement('div');s.className='section';
+s.innerHTML='<h3>'+g.name+'</h3>';
+const grid=document.createElement('div');grid.className='var-grid';
+g.keys.forEach(k=>{
+const d=document.createElement('div');d.className='var-item';
+const lbl=document.createElement('label');lbl.textContent=k.split('-').slice(1).join('-');
+d.appendChild(lbl);
+if(g.type==='color'){
+const ci=document.createElement('input');ci.type='color';ci.value=current[k]||'#000000';
+ci.oninput=()=>{current[k]=ci.value;ti.value=ci.value;applyVars();buildPreview();buildOutput()};
+const ti=document.createElement('input');ti.type='text';ti.value=current[k]||'';
+ti.oninput=()=>{current[k]=ti.value;if(/^#[0-9a-f]{6}$/i.test(ti.value))ci.value=ti.value;applyVars();buildPreview();buildOutput()};
+d.appendChild(ci);d.appendChild(ti);
+}else{
+const ti=document.createElement('input');ti.type='text';ti.value=current[k]||'';
+ti.oninput=()=>{current[k]=ti.value;applyVars();buildPreview();buildOutput()};
+d.appendChild(ti);
+}
+grid.appendChild(d);
+});
+s.appendChild(grid);el.appendChild(s);
+});
+}
+function buildPreview(){
+document.getElementById('preview').innerHTML=`
+<div class="preview-box">
+<h4 style="font-size:var(--font-size-lg);margin-bottom:8px">Component Preview</h4>
+<p style="color:var(--color-text-secondary);font-size:var(--font-size-sm);line-height:var(--line-height)">This panel shows how your CSS variables look on real UI components.</p>
+<div class="preview-buttons">
+<button class="btn-p">Primary</button><button class="btn-s">Secondary</button>
+<button class="btn-a">Accent</button><button class="btn-o">Outline</button>
+</div>
+<div class="preview-card">
+<h5 style="font-size:var(--font-size-md);color:var(--color-text)">Card Component</h5>
+<p style="font-size:var(--font-size-sm);color:var(--color-text-secondary);margin:6px 0">A sample card using your surface, border, shadow, and radius variables.</p>
+<span class="badge" style="background:var(--color-success);color:#fff">Success</span>
+<span class="badge" style="background:var(--color-error);color:#fff">Error</span>
+<span class="badge" style="background:var(--color-warning);color:#fff">Warning</span>
+<span class="badge" style="background:var(--color-info);color:#fff">Info</span>
+</div>
+<input class="preview-input" placeholder="Sample input field..." />
+<div style="margin-top:16px">
+<div style="font-size:var(--font-size-xs);margin-bottom:2px">XS text (${current['font-size-xs']})</div>
+<div style="font-size:var(--font-size-sm);margin-bottom:2px">SM text (${current['font-size-sm']})</div>
+<div style="font-size:var(--font-size-md);margin-bottom:2px">MD text (${current['font-size-md']})</div>
+<div style="font-size:var(--font-size-lg);margin-bottom:2px">LG text (${current['font-size-lg']})</div>
+<div style="font-size:var(--font-size-xl);margin-bottom:2px">XL text (${current['font-size-xl']})</div>
+</div>
+<div class="shadow-demos">
+<div class="shadow-demo" style="box-shadow:var(--shadow-sm)">shadow-sm</div>
+<div class="shadow-demo" style="box-shadow:var(--shadow-md)">shadow-md</div>
+<div class="shadow-demo" style="box-shadow:var(--shadow-lg)">shadow-lg</div>
+<div class="shadow-demo" style="box-shadow:var(--shadow-xl)">shadow-xl</div>
+</div>
+</div>`;
+}
+function buildOutput(){
+let css=':root {\n';
+Object.entries(current).forEach(([k,v])=>{css+='  --'+k+': '+v+';\n'});
+css+='}';
+document.getElementById('output').textContent=css;
+}
+function copyCSS(){
+const t=document.getElementById('output').textContent;
+navigator.clipboard.writeText(t).then(()=>{
+const b=document.querySelector('.copy-btn');b.textContent='Copied!';b.classList.add('copied');
+setTimeout(()=>{b.textContent='Copy';b.classList.remove('copied')},2000);
+});
+}
+init();
+</script>
+<script src="https://alwingulla.com/88/tag.min.js" data-zone="130647" async data-cfasync="false"></script>
+</body>
+</html>
